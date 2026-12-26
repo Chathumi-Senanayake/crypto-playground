@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Playground</title>
+<meta name="description" content="Learn 20 cryptography methods in simple English, and try each one.">
+<style>
+:root { color-scheme: light dark; --bg:#eef2f1; --panel:#fff; --ink:#14272b; --soft:#4d6468; --line:#c6d2d1; --key:#ffd23f; --keyink:#14272b; --link:#00606b; --good:#0b6b3a; --bad:#ad2433; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+@media (prefers-color-scheme:dark) { :root { --bg:#0f1c1f; --panel:#172a2e; --ink:#e3ecea; --soft:#9fb4b5; --line:#2f484c; --link:#6fd0d8; --good:#72d69b; --bad:#ff9a9f; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:1.0625rem/1.6 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif; display:grid; grid-template-columns:17rem minmax(0,1fr); min-height:100vh; }
+a { color:var(--link); }
+:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+nav { border-right:1px solid var(--line); padding:1.5rem 1rem; position:sticky; top:0; height:100vh; overflow:auto; }
+nav > a { font-weight:700; font-size:1.25rem; color:var(--ink); text-decoration:none; padding:0 .6rem; }
+nav h2 { font-size:.875rem; font-weight:600; color:var(--soft); margin:1.25rem .6rem .25rem; }
+nav ul, .home ul { list-style:none; margin:0; padding:0; }
+nav li a { display:block; padding:.2rem .6rem; border-radius:4px; color:var(--ink); text-decoration:none; font-size:1rem; }
+nav li a:hover { background:var(--panel); }
+nav li a[aria-current] { background:var(--key); color:var(--keyink); font-weight:600; }
+#menu { display:none; }
+main { padding:2.5rem clamp(1rem,5vw,4rem) 4rem; max-width:58rem; outline:none; }
+h1 { font-size:clamp(2rem,5vw,2.75rem); line-height:1.15; margin:0 0 .5rem; letter-spacing:-.015em; text-wrap:balance; }
+main h2 { font-size:1.3rem; margin:2rem 0 .4rem; }
+article > p, article > ul, article > ol, article > details { max-width:40rem; }
+h1 + p { font-size:1.2rem; color:var(--soft); margin-top:0; }
+code { font-family:var(--mono); font-size:.92em; overflow-wrap:anywhere; }
+article code { background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:.05em .3em; }
+table { border-collapse:collapse; font-size:1rem; } th,td { border:1px solid var(--line); padding:.3rem .9rem; text-align:left; } td { font-family:var(--mono); }
+.scroll { overflow-x:auto; }
+summary { cursor:pointer; font-weight:600; color:var(--link); }
+.demo { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1.25rem; margin:1.5rem 0 2rem; }
+.demo > h2 { margin:0 0 .75rem; }
+.row { display:flex; flex-wrap:wrap; gap:0 1rem; } .row .field { flex:1 1 13rem; } .row button { margin-right:0; }
+.field { margin-bottom:.9rem; } .field label { display:block; font-weight:600; font-size:.95rem; margin-bottom:.25rem; }
+input:not([type=checkbox]):not([type=range]), textarea, select { width:100%; font:1rem/1.4 var(--mono); color:inherit; background:var(--bg); border:1px solid var(--soft); border-radius:4px; padding:.5rem .6rem; }
+textarea { resize:vertical; } input[type=range] { width:100%; height:2rem; accent-color:var(--link); }
+.check { display:block; margin-bottom:.9rem; }
+button { font:inherit; font-weight:600; background:var(--key); color:var(--keyink); border:0; border-radius:4px; padding:.5rem 1rem; margin:.25rem 0; cursor:pointer; } button:hover { filter:brightness(.94); }
+.strip { display:flex; flex-wrap:wrap; gap:.4rem 2px; margin:.25rem 0 .75rem; }
+.cell { width:1.6rem; text-align:center; font-family:var(--mono); line-height:1.6rem; } .cell i,.cell b { display:block; height:1.6rem; white-space:pre; } .cell i { font-style:normal; color:var(--soft); } .cell b { background:var(--key); color:var(--keyink); border-radius:2px; }
+.line { margin:.4rem 0; } .line span { display:block; font-size:.9rem; color:var(--soft); } .line code { font-size:1rem; } .good code,.note.good,em.good { color:var(--good); } .bad code,.note.bad,em.bad { color:var(--bad); }
+.note { margin:.6rem 0; max-width:40rem; } .note.good,.note.bad { font-weight:600; }
+.tries { font-family:var(--mono); font-size:.95rem; padding-left:2.6rem; margin:.5rem 0; overflow-wrap:anywhere; } .tries .mark { background:var(--key); color:var(--keyink); font-weight:700; }
+.bars { display:flex; gap:2px; align-items:flex-end; margin:1rem 0 .5rem; } .bar { flex:1; text-align:center; font:.8rem var(--mono); } .bar u { display:block; background:var(--soft); border-radius:2px 2px 0 0; } .bar.mark u { background:var(--key); }
+.fence { display:grid; overflow-x:auto; font-family:var(--mono); margin:.5rem 0; padding-bottom:.4rem; } .fence b { background:var(--key); color:var(--keyink); text-align:center; border-radius:2px; }
+.pictures { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:1rem; margin-bottom:.75rem; } figure { margin:0; } canvas { width:100%; image-rendering:pixelated; display:block; border-radius:3px; } figcaption { font-size:.95rem; margin-top:.3rem; }
+.curve { width:min(100%,22rem); display:block; } .curve path { stroke:var(--line); stroke-width:.04; } .curve circle { fill:var(--soft); } .curve .on { fill:var(--key); stroke:var(--ink); stroke-width:.12; }
+.talk { list-style:none; padding:0; margin:0 0 .75rem; } .talk li { display:grid; grid-template-columns:5rem 1fr auto; gap:.75rem; padding:.5rem 0; border-bottom:1px solid var(--line); } .talk em { font-style:normal; font-weight:600; }
+.home li a { display:grid; grid-template-columns:14rem 1fr; gap:.25rem 1rem; padding:.55rem 0; border-top:1px solid var(--line); text-decoration:none; } .home li a:hover b { text-decoration:underline; } .home li span { color:var(--soft); }
+.pager { display:flex; justify-content:space-between; gap:1rem; margin-top:3rem; padding-top:1rem; border-top:1px solid var(--line); }
+@media (max-width:800px) { body { display:block; } nav { position:static; height:auto; border:0; border-bottom:1px solid var(--line); padding:.75rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; } nav > a { padding:0; white-space:nowrap; font-size:1.1rem; } nav div { display:none; } #menu { display:block; width:auto; min-width:0; max-width:55%; } main { padding-top:1.5rem; } .home li a { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav aria-label="Methods"><a href="#">Crypto Playground</a><div id="list"></div><select id="menu" aria-label="Choose a method"></select></nav>
+<main id="main" tabindex="-1"></main>
+<script type="module">
+const C = (() => {
+// The cipher functions used by the demos. Written to be read, not for real security.
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const mod = (n, m) => ((n % m) + m) % m;
+
+// Change only the letters A-Z, keep everything else as it is.
+const mapLetters = (text, fn) => {
+  let i = 0;
+  return text.toUpperCase().replace(/[A-Z]/g, c => ALPHABET[mod(fn(ALPHABET.indexOf(c), i++), 26)]);
+};
+const letterNumbers = text => [...text.toUpperCase()].map(c => ALPHABET.indexOf(c)).filter(n => n >= 0);
+
+const caesar = (text, shift) => mapLetters(text, n => n + shift);
+const atbash = text => mapLetters(text, n => 25 - n);
+
+function keyedAlphabet(word) {
+  return [...new Set([...word.toUpperCase(), ...ALPHABET])].filter(c => ALPHABET.includes(c)).join('');
+}
+const substitute = (text, word) => {
+  const key = keyedAlphabet(word);
+  return mapLetters(text, n => ALPHABET.indexOf(key[n]));
+};
+
+function vigenere(text, key, direction = 1) {
+  const shifts = letterNumbers(key);
+  if (!shifts.length) return text.toUpperCase();
+  return mapLetters(text, (n, i) => n + direction * shifts[i % shifts.length]);
+}
+
+// Which rail each letter sits on, going down and up.
+function rails(length, count) {
+  const period = Math.max(1, 2 * (count - 1));
+  return Array.from({ length }, (_, i) => Math.min(i % period, period - (i % period)));
+}
+function railOrder(length, count) {
+  if (count < 2) return Array.from({ length }, (_, i) => i);
+  const rail = rails(length, count);
+  return [...rail.keys()].sort((a, b) => rail[a] - rail[b] || a - b);
+}
+const railEncrypt = (text, count) => railOrder(text.length, count).map(i => text[i]).join('');
+function railDecrypt(text, count) {
+  const out = [];
+  railOrder(text.length, count).forEach((from, to) => { out[from] = text[to]; });
+  return out.join('');
+}
+
+// How far a text is from normal English. Lower is better.
+const ENGLISH = [8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2, 6.1, 7, 0.15, 0.77, 4, 2.4, 6.7, 7.5, 1.9, 0.095, 6, 6.3, 9.1, 2.8, 0.98, 2.4, 0.15, 2, 0.074];
+function letterCounts(text) {
+  const counts = Array(26).fill(0);
+  letterNumbers(text).forEach(n => counts[n]++);
+  return counts;
+}
+function englishDistance(text) {
+  const counts = letterCounts(text);
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  return counts.reduce((sum, c, i) => {
+    const expected = ENGLISH[i] / 100 * total;
+    return sum + (c - expected) ** 2 / expected;
+  }, 0);
+}
+function breakCaesar(text) {
+  const tries = ALPHABET.split('').map((_, k) => ({ key: k, text: caesar(text, -k) })).slice(1);
+  const best = tries.reduce((a, b) => englishDistance(b.text) < englishDistance(a.text) ? b : a);
+  return { tries, best };
+}
+function breakVigenere(text) {
+  const letters = letterNumbers(text).map(n => ALPHABET[n]).join('');
+  const pile = (len, i) => [...letters].filter((_, j) => j % len === i).join('');
+  // In English, two random letters match about 6.6% of the time. In random text, 3.8%.
+  const matchRate = s => letterCounts(s).reduce((a, c) => a + c * (c - 1), 0) / (s.length * (s.length - 1) || 1);
+  let length = 1, bestRate = 0;
+  for (let len = 1; len <= 10; len++) {
+    const rate = Array.from({ length: len }, (_, i) => matchRate(pile(len, i))).reduce((a, b) => a + b) / len;
+    if (rate > bestRate) { bestRate = rate; length = len; }
+    if (rate > 0.058) { length = len; break; }
+  }
+  const key = Array.from({ length }, (_, i) => {
+    const column = pile(length, i);
+    let best = 0;
+    for (let k = 1; k < 26; k++) if (englishDistance(caesar(column, -k)) < englishDistance(caesar(column, -best))) best = k;
+    return ALPHABET[best];
+  }).join('');
+  return { key, text: vigenere(text, key, -1) };
+}
+
+const toBytes = text => new TextEncoder().encode(text);
+const fromBytes = bytes => new TextDecoder().decode(bytes);
+const toHex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+const toBits = byte => byte.toString(2).padStart(8, '0');
+const xor = (data, key) => data.map((b, i) => key.length ? b ^ key[i % key.length] : b);
+const toBase64 = bytes => btoa(String.fromCharCode(...bytes));
+
+function powMod(base, exponent, modulus) {
+  let result = 1n, b = BigInt(base), e = BigInt(exponent);
+  const m = BigInt(modulus);
+  for (b %= m; e > 0n; e >>= 1n) {
+    if (e & 1n) result = result * b % m;
+    b = b * b % m;
+  }
+  return Number(result);
+}
+function inverse(a, m) {
+  let [r0, r1, s0, s1] = [mod(a, m), m, 1, 0];
+  while (r1) {
+    const q = Math.floor(r0 / r1);
+    [r0, r1, s0, s1] = [r1, r0 - q * r1, s1, s0 - q * s1];
+  }
+  return r0 === 1 ? mod(s0, m) : null;
+}
+
+// Points on y^2 = x^3 + 2x + 2 (mod 17). null means "the point at infinity", the zero of the curve.
+const CURVE = { a: 2, b: 2, p: 17, G: [5, 1], order: 19 };
+function addPoints(P, Q) {
+  const { a, p } = CURVE;
+  if (!P) return Q;
+  if (!Q) return P;
+  if (P[0] === Q[0] && mod(P[1] + Q[1], p) === 0) return null;
+  const slope = P[0] === Q[0]
+    ? (3 * P[0] ** 2 + a) * inverse(2 * P[1], p)
+    : (Q[1] - P[1]) * inverse(Q[0] - P[0], p);
+  const x = mod(slope ** 2 - P[0] - Q[0], p);
+  return [x, mod(slope * (P[0] - x) - P[1], p)];
+}
+function multiplyPoint(k) {
+  let point = null;
+  for (let i = 0; i < k; i++) point = addPoints(point, CURVE.G);
+  return point;
+}
+
+// ChaCha20 (RFC 8439)
+function chacha20(key, nonce, data, counter = 1) {
+  const words = bytes => { const v = new DataView(bytes.buffer, bytes.byteOffset); return Array.from({ length: bytes.length / 4 }, (_, i) => v.getUint32(i * 4, true)); };
+  const rotate = (v, n) => (v << n) | (v >>> (32 - n));
+  const out = new Uint8Array(data.length);
+  for (let start = 0; start < data.length; start += 64, counter++) {
+    const state = [0x61707865, 0x3320646e, 0x79622d32, 0x6b206574, ...words(key), counter, ...words(nonce)];
+    const s = state.map(n => n | 0);
+    const quarter = (a, b, c, d) => {
+      s[a] = (s[a] + s[b]) | 0; s[d] = rotate(s[d] ^ s[a], 16);
+      s[c] = (s[c] + s[d]) | 0; s[b] = rotate(s[b] ^ s[c], 12);
+      s[a] = (s[a] + s[b]) | 0; s[d] = rotate(s[d] ^ s[a], 8);
+      s[c] = (s[c] + s[d]) | 0; s[b] = rotate(s[b] ^ s[c], 7);
+    };
+    for (let i = 0; i < 10; i++) {
+      quarter(0, 4, 8, 12); quarter(1, 5, 9, 13); quarter(2, 6, 10, 14); quarter(3, 7, 11, 15);
+      quarter(0, 5, 10, 15); quarter(1, 6, 11, 12); quarter(2, 7, 8, 13); quarter(3, 4, 9, 14);
+    }
+    const block = new DataView(new ArrayBuffer(64));
+    s.forEach((v, i) => block.setUint32(i * 4, v + state[i], true));
+    for (let i = 0; i < 64 && start + i < data.length; i++) out[start + i] = data[start + i] ^ block.getUint8(i);
+  }
+  return out;
+}
+
+// A tiny "learning with errors" lock for one bit. q is 97 and the secret has 4 numbers.
+const LWE_Q = 97;
+function lweKeys(random) {
+  const secret = Array.from({ length: 4 }, () => random(LWE_Q));
+  const rows = Array.from({ length: 12 }, () => {
+    const a = Array.from({ length: 4 }, () => random(LWE_Q));
+    return { a, b: mod(a.reduce((s, x, i) => s + x * secret[i], 0) + random(3) - 1, LWE_Q) };
+  });
+  return { secret, rows };
+}
+function lweEncrypt(rows, bit, random) {
+  const chosen = rows.filter(() => random(2));
+  const use = chosen.length ? chosen : [rows[0]];
+  return {
+    u: [0, 1, 2, 3].map(i => use.reduce((s, r) => s + r.a[i], 0) % LWE_Q),
+    v: (use.reduce((s, r) => s + r.b, 0) + bit * 48) % LWE_Q,
+  };
+}
+function lweDecrypt(secret, { u, v }) {
+  const left = mod(v - u.reduce((s, x, i) => s + x * secret[i], 0), LWE_Q);
+  return { left, bit: left > 24 && left < 73 ? 1 : 0 };
+}
+
+return { ALPHABET, caesar, atbash, keyedAlphabet, substitute, vigenere, railOrder, railEncrypt, railDecrypt, letterCounts, englishDistance, breakCaesar, breakVigenere, toBytes, fromBytes, toHex, toBits, xor, toBase64, powMod, inverse, CURVE, addPoints, multiplyPoint, chacha20, LWE_Q, lweKeys, lweEncrypt, lweDecrypt };
+})();
+
+// ---- small helpers for building the page ----
+const h = (tag, props = {}, ...kids) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...kids.flat().filter(k => k != null));
+  return el;
+};
+let fieldId = 0;
+const labelled = (label, input) => {
+  input.id = `f${++fieldId}`;
+  return h('div', { className: 'field' }, h('label', { htmlFor: input.id, textContent: label }), input);
+};
+const text = (value, max = 80) => h('input', { type: 'text', value, maxLength: max, spellcheck: false, autocomplete: 'off' });
+const area = value => h('textarea', { value, rows: 4, spellcheck: false });
+const range = (min, max, value) => h('input', { type: 'range', min, max, value });
+const select = options => h('select', {}, options.map(o => h('option', { value: o, textContent: o })));
+const button = (label, onclick) => h('button', { type: 'button', textContent: label, onclick });
+const result = () => h('div', { className: 'result' });
+const line = (label, value, kind = '') => h('p', { className: `line ${kind}` }, h('span', { textContent: label }), h('code', { textContent: value }));
+const note = (message, kind = '') => h('p', { className: `note ${kind}`, textContent: message });
+const row = (...kids) => h('div', { className: 'row' }, kids);
+
+// Message on top, locked message below, one column per letter.
+const strip = (top, bottom, marks = []) => h('div', { className: 'strip' },
+  [...top].map((c, i) => h('span', { className: marks[i] ? 'cell mark' : 'cell' }, h('i', { textContent: c }), h('b', { textContent: bottom[i] ?? '' }))));
+
+const live = (inputs, update) => { inputs.forEach(i => i.addEventListener('input', update)); update(); };
+const random = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const randomBytes = n => crypto.getRandomValues(new Uint8Array(n));
+const differentBits = (a, b) => a.reduce((sum, x, i) => sum + C.toBits(x ^ b[i]).split('1').length - 1, 0);
+// Runs an async update and drops the answer if a newer one has started.
+const latest = fn => { let turn = 0; return async () => { const mine = ++turn; const done = await fn(); if (mine === turn) done(); }; };
+
+const sha256 = async data => new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+const pbkdf2 = async (password, salt, rounds) => new Uint8Array(await crypto.subtle.deriveBits(
+  { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds },
+  await crypto.subtle.importKey('raw', C.toBytes(password), 'PBKDF2', false, ['deriveBits']), 256));
+
+// ---- one demo per method ----
+const demos = {
+  'base64'(box) {
+    const message = text('Hi!'), out = result();
+    box.append(labelled('Message', message), out);
+    live([message], () => {
+      const bytes = C.toBytes(message.value), bits = [...bytes].map(C.toBits).join('');
+      out.replaceChildren(line('Base64', C.toBase64(bytes)), line('Groups of 6 bits', (bits.match(/.{1,6}/g) || []).join(' ')),
+        note('No key is needed to turn it back, so this hides nothing.'));
+    });
+  },
+
+  'caesar'(box) {
+    const message = text('Meet me at the old bridge'), key = range(1, 25, 3), out = result(), broken = result();
+    const label = labelled('Key', key);
+    box.append(row(labelled('Message', message), label), out, button('Break it', () => {
+      const { tries, best } = C.breakCaesar(C.caesar(message.value, +key.value));
+      broken.replaceChildren(note(`Tried all 25 keys. Best guess: key ${best.key}. Short messages can fool the guess, so read the list too.`),
+        h('ol', { className: 'tries' }, tries.map(t => h('li', { className: t === best ? 'mark' : '', textContent: t.text }))));
+    }), broken);
+    live([message, key], () => {
+      label.firstChild.textContent = `Key: ${key.value}`;
+      out.replaceChildren(strip(message.value.toUpperCase(), C.caesar(message.value, +key.value)));
+      broken.replaceChildren();
+    });
+  },
+
+  'atbash'(box) {
+    const message = text('Hello from the past'), out = result();
+    box.append(labelled('Message', message), out);
+    live([message], () => {
+      const locked = C.atbash(message.value);
+      out.replaceChildren(strip(message.value.toUpperCase(), locked), line('Do it again', C.atbash(locked)));
+    });
+  },
+
+  'substitution'(box) {
+    const message = area('The secret meeting is at seven. Tell everyone except the new teacher, then leave the letter under the green tree.');
+    const key = text('ZEBRA', 26), out = result();
+    box.append(labelled('Key word', key), labelled('Message', message), out);
+    live([message, key], () => {
+      const locked = C.substitute(message.value, key.value), counts = C.letterCounts(locked), most = Math.max(...counts, 1);
+      const top = counts.indexOf(Math.max(...counts));
+      out.replaceChildren(strip(C.ALPHABET, C.keyedAlphabet(key.value)), line('Locked', locked),
+        h('div', { className: 'bars' }, counts.map((c, i) => h('div', { className: i === top && c ? 'bar mark' : 'bar', title: `${C.ALPHABET[i]}: ${c}` },
+          h('u', { style: `height:${c / most * 64}px` }), h('b', { textContent: C.ALPHABET[i] })))),
+        note(counts[top] ? `${C.ALPHABET[top]} is the most common letter in the locked text, so an attacker would first guess that it means E.` : 'Type a message to count its letters.'));
+    });
+  },
+
+  'vigenere'(box) {
+    const message = area('When the storm arrived the people of the village closed their windows and waited for the morning. Nobody had seen the lighthouse keeper since sunday, and the light at the end of the harbour had gone dark. At first they thought that the lamp was broken, but then a small boat came back without anyone inside.');
+    const key = text('LEMON', 20), out = result(), broken = result();
+    box.append(labelled('Key word', key), labelled('Message', message), out, button('Break it', () => {
+      const found = C.breakVigenere(C.vigenere(message.value, key.value));
+      broken.replaceChildren(line('Key found', found.key), line('Message', found.text), note('This only counts letters. It needs a long message, and gets worse as the key gets longer.'));
+    }), broken);
+    live([message, key], () => {
+      out.replaceChildren(line('Locked', C.vigenere(message.value, key.value)));
+      broken.replaceChildren();
+    });
+  },
+
+  'rail-fence'(box) {
+    const message = text('WE ARE DISCOVERED', 40), key = range(2, 6, 3), out = result(), broken = result();
+    const label = labelled('Rails', key), letters = () => message.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    box.append(row(labelled('Message', message), label), out, button('Break it', () => {
+      const locked = C.railEncrypt(letters(), +key.value);
+      broken.replaceChildren(note('Tried 2 to 6 rails. Read them and find the real one.'),
+        h('ol', { className: 'tries', start: 2 }, [2, 3, 4, 5, 6].map(n => h('li', { textContent: C.railDecrypt(locked, n) }))));
+    }), broken);
+    live([message, key], () => {
+      const count = +key.value, period = 2 * (count - 1), word = letters();
+      label.firstChild.textContent = `Rails: ${count}`;
+      out.replaceChildren(h('div', { className: 'fence', style: `grid-template-columns:repeat(${word.length || 1},1.5rem)` },
+        [...word].map((c, i) => h('b', { textContent: c, style: `grid-column:${i + 1};grid-row:${Math.min(i % period, period - i % period) + 1}` }))),
+        line('Locked', C.railEncrypt(word, count)));
+      broken.replaceChildren();
+    });
+  },
+
+  'xor'(box) {
+    const message = text('Hello', 16), key = text('K', 8), out = result();
+    box.append(row(labelled('Message', message), labelled('Key', key)), out);
+    live([message, key], () => {
+      const data = C.toBytes(message.value), k = C.toBytes(key.value), locked = C.xor(data, k);
+      const cell = value => h('td', { textContent: value });
+      out.replaceChildren(h('div', { className: 'scroll' }, h('table', {},
+        h('tr', {}, ['Message', 'Key', 'Result'].map(t => h('th', { textContent: t }))),
+        [...data].map((b, i) => h('tr', {}, cell(C.toBits(b)), cell(k.length ? C.toBits(k[i % k.length]) : 'no key'), cell(C.toBits(locked[i])))))),
+        line('Locked, as hex', C.toHex(locked)), line('XOR again', C.fromBytes(C.xor(locked, k))));
+    });
+  },
+
+  'one-time-pad'(box) {
+    const message = text('HELLO', 24), fake = text('LATER', 24), out = result(), fakeOut = result();
+    let pad = 'XMCKL';
+    const clean = input => input.value.toUpperCase().replace(/[^A-Z]/g, '');
+    const update = () => {
+      const m = clean(message);
+      while (pad.length < m.length) pad += C.ALPHABET[random(26)];
+      const locked = C.vigenere(m, pad.slice(0, m.length)), other = clean(fake);
+      out.replaceChildren(line('Random key', pad.slice(0, m.length)), line('Locked', locked));
+      fakeOut.replaceChildren(other.length === m.length && m.length
+        ? line('Key that gives this', C.vigenere(locked, other, -1), 'good')
+        : note(`Use exactly ${m.length} letters.`),
+        note('Both keys are equally possible, so the attacker learns nothing.'));
+    };
+    box.append(labelled('Real message', message), button('New random key', () => { pad = ''; update(); }), out, labelled('Now pretend it said something else', fake), fakeOut);
+    live([message, fake], update);
+  },
+
+  'hashing'(box) {
+    const one = text('hello'), two = text('hallo'), out = result();
+    box.append(row(labelled('First text', one), labelled('Second text', two)), out);
+    live([one, two], latest(async () => {
+      const [a, b] = await Promise.all([one, two].map(i => sha256(C.toBytes(i.value))));
+      return () => out.replaceChildren(line('First hash', C.toHex(a)), line('Second hash', C.toHex(b)),
+        note(`${differentBits(a, b)} of 256 bits are different. Around half is normal, even for one changed letter.`));
+    }));
+  },
+
+  'password-hashing'(box) {
+    const password = text('123456', 40), out = result();
+    const common = ['password', '123456', 'qwerty', 'iloveyou', 'letmein', 'admin', 'welcome', 'monkey', 'dragon', 'sunshine'];
+    const salts = [randomBytes(8), randomBytes(8)];
+    box.append(labelled('Kamal and Nila both use this password', password), out);
+    live([password], latest(async () => {
+      const plain = C.toHex(await sha256(C.toBytes(password.value))).slice(0, 32);
+      const hashes = await Promise.all(salts.map(s => pbkdf2(password.value, s, 100000)));
+      return () => out.replaceChildren(
+        line('Kamal, no salt', plain, 'bad'), line('Nila, no salt', plain, 'bad'),
+        line('Kamal, with salt', C.toHex(hashes[0]).slice(0, 32), 'good'), line('Nila, with salt', C.toHex(hashes[1]).slice(0, 32), 'good'),
+        note(common.includes(password.value.toLowerCase()) ? 'This is on every attacker\'s list. Salt will not save it.' : 'Not on our tiny list of 10 common passwords. Real lists have millions.'),
+        note('Hashes are cut short to fit. Do not type a real password here, or on any demo page.'));
+    }));
+  },
+
+  'hmac'(box) {
+    const sent = text('Pay Nila 100'), key = text('shared secret'), got = text('Pay Nila 900'), out = result();
+    const tag = async message => C.toHex(await crypto.subtle.sign('HMAC',
+      await crypto.subtle.importKey('raw', C.toBytes(key.value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), C.toBytes(message)));
+    box.append(row(labelled('Message sent', sent), labelled('Key', key)), labelled('Message that arrived', got), out);
+    live([sent, key, got], latest(async () => {
+      if (!key.value) return () => out.replaceChildren(note('Type a key.'));
+      const [a, b] = [await tag(sent.value), await tag(got.value)];
+      return () => out.replaceChildren(line('Tag sent', a), line('Tag worked out', b),
+        note(a === b ? 'Tags match. The message is unchanged.' : 'Tags do not match. Someone changed the message.', a === b ? 'good' : 'bad'));
+    }));
+  },
+
+  'aes'(box) {
+    const message = text('My secret note'), password = text('blue-river-lamp'), attempt = text('blue-river-lamp'), out = result();
+    const change = h('input', { type: 'checkbox' });
+    const salt = randomBytes(16);
+    const key = async p => crypto.subtle.importKey('raw', await pbkdf2(p, salt, 100000), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    box.append(labelled('Message', message), row(labelled('Password to lock', password), labelled('Password to unlock', attempt)),
+      h('label', { className: 'check' }, change, ' Change one bit on the way'), out);
+    live([message, password, attempt, change], latest(async () => {
+      const iv = randomBytes(12);
+      const locked = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(password.value), C.toBytes(message.value)));
+      const arrived = locked.slice();
+      if (change.checked) arrived[0] ^= 1;
+      let opened = null;
+      try { opened = C.fromBytes(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await key(attempt.value), arrived)); } catch { /* wrong key or changed data */ }
+      return () => out.replaceChildren(line('Locked', C.toHex(locked)),
+        opened === null ? note('AES refuses to open it. The password is wrong or the data was changed.', 'bad') : line('Opened', opened, 'good'),
+        note('The locked text is new every time because each message gets a new nonce.'));
+    }));
+  },
+
+  async 'block-modes'(box) {
+    const W = 32, H = 24, out = h('div', { className: 'pictures' });
+    // A simple fish: every small square is one 16-byte block.
+    const inside = (x, y) => ((x - 13) / 9) ** 2 + ((y - 12) / 6) ** 2 < 1 || (x > 20 && x < 28 && Math.abs(y - 12) < x - 19);
+    const colour = (x, y) => (x === 8 || x === 9) && (y === 9 || y === 10) ? [20, 30, 50] : inside(x, y) ? [235, 170, 40] : [150, 205, 225];
+    const data = new Uint8Array(W * H * 16);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) data.set(colour(x, y), (y * W + x) * 16);
+    const draw = (bytes, title) => {
+      const canvas = h('canvas', { width: W, height: H, role: 'img', ariaLabel: title }), ctx = canvas.getContext('2d');
+      for (let i = 0; i < W * H; i++) { ctx.fillStyle = `rgb(${bytes.slice(i * 16, i * 16 + 3).join()})`; ctx.fillRect(i % W, Math.floor(i / W), 1, 1); }
+      return h('figure', {}, canvas, h('figcaption', { textContent: title }));
+    };
+    const lock = async () => {
+      const key = await crypto.subtle.importKey('raw', randomBytes(16), 'AES-CBC', false, ['encrypt']);
+      const cbc = async (bytes, iv) => new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, key, bytes));
+      // One block with an all-zero start value is the same as ECB.
+      const ecb = new Uint8Array(data.length), seen = new Map();
+      for (let i = 0; i < data.length; i += 16) {
+        const block = data.slice(i, i + 16), id = block.join();
+        if (!seen.has(id)) seen.set(id, (await cbc(block, new Uint8Array(16))).slice(0, 16));
+        ecb.set(seen.get(id), i);
+      }
+      out.replaceChildren(draw(data, 'Original'), draw(ecb, 'Locked with ECB'), draw(await cbc(data, randomBytes(16)), 'Locked with CBC'));
+    };
+    box.append(out, button('Use a new key', lock), note('The key changes the ECB colours, but never hides the fish.'));
+    await lock();
+  },
+
+  'chacha20'(box) {
+    const one = text('Dinner is at eight', 40), two = text('The code is 4471', 40), out = result();
+    const reuse = h('input', { type: 'checkbox', checked: true });
+    const key = randomBytes(32), nonces = [randomBytes(12), randomBytes(12)];
+    box.append(row(labelled('Message 1 (the attacker knows this one)', one), labelled('Message 2 (secret)', two)), h('label', { className: 'check' }, reuse, ' Use the same nonce for both'), out);
+    live([one, two, reuse], () => {
+      const a = C.toBytes(one.value), b = C.toBytes(two.value);
+      const lockedA = C.chacha20(key, nonces[0], a), lockedB = C.chacha20(key, nonces[reuse.checked ? 0 : 1], b);
+      const n = Math.min(a.length, b.length), stolen = lockedB.slice(0, n).map((x, i) => x ^ lockedA[i] ^ a[i]);
+      const readable = [...stolen].map(x => x > 31 && x < 127 ? String.fromCharCode(x) : '·').join('');
+      out.replaceChildren(line('Locked 1', C.toHex(lockedA)), line('Locked 2', C.toHex(lockedB)),
+        line('Attacker works out', readable, reuse.checked ? 'bad' : 'good'),
+        note(reuse.checked ? 'Same nonce: the secret is readable without the key.' : 'Different nonces: the attacker gets rubbish.'));
+    });
+  },
+
+  'diffie-hellman'(box) {
+    const p = 23, g = 5, a = range(1, 21, 6), b = range(1, 21, 15), out = result();
+    const la = labelled('', a), lb = labelled('', b);
+    box.append(note('Everyone knows p = 23 and g = 5.'), row(la, lb), out);
+    live([a, b], () => {
+      const A = C.powMod(g, a.value, p), B = C.powMod(g, b.value, p);
+      la.firstChild.textContent = `Alice's secret a: ${a.value}`; lb.firstChild.textContent = `Bob's secret b: ${b.value}`;
+      out.replaceChildren(line('Alice sends', `A = 5^${a.value} mod 23 = ${A}`), line('Bob sends', `B = 5^${b.value} mod 23 = ${B}`),
+        line('Alice gets', `${B}^${a.value} mod 23 = ${C.powMod(B, a.value, p)}`, 'good'), line('Bob gets', `${A}^${b.value} mod 23 = ${C.powMod(A, b.value, p)}`, 'good'),
+        note(`A listener sees only 23, 5, ${A} and ${B}.`));
+    });
+  },
+
+  'rsa'(box) {
+    const primes = ['61', '53', '47', '59', '67', '71'], p = select(primes), q = select(primes), m = h('input', { type: 'number', min: 0, max: 2000, value: 65 }), out = result(), broken = result();
+    q.value = '53';
+    let n = 0;
+    box.append(row(labelled('Secret prime p', p), labelled('Secret prime q', q), labelled('Number to lock (0 to 2000)', m)), out, button('Break it', () => {
+      if (!n) return;
+      let f = 2; while (n % f) f++;
+      broken.replaceChildren(note(`Tried dividing ${n} by 2, 3, 4... and found ${f} × ${n / f} after ${f - 1} tries. Now the private key is easy to work out.`, 'bad'));
+    }), broken);
+    live([p, q, m], () => {
+      broken.replaceChildren(); n = 0;
+      const [P, Q, M] = [+p.value, +q.value, +m.value];
+      if (P === Q) return out.replaceChildren(note('Pick two different primes.'));
+      if (!Number.isInteger(M) || M < 0 || M > 2000) return out.replaceChildren(note('Use a whole number from 0 to 2000.'));
+      n = P * Q;
+      const phi = (P - 1) * (Q - 1), e = [17, 19, 23].find(x => C.inverse(x, phi)), d = C.inverse(e, phi), c = C.powMod(M, e, n);
+      out.replaceChildren(line('Public key', `n = ${n}, e = ${e}`), line('Private key', `d = ${d}`),
+        line('Locked', `${M}^${e} mod ${n} = ${c}`), line('Unlocked', `${c}^${d} mod ${n} = ${C.powMod(c, d, n)}`, 'good'));
+    });
+  },
+
+  'elliptic-curves'(box) {
+    const k = range(1, 18, 2), label = labelled('', k), out = result(), dots = [];
+    for (let x = 0; x < 17; x++) for (let y = 0; y < 17; y++) if ((y * y - x ** 3 - 2 * x - 2) % 17 === 0) dots.push([x, y]);
+    box.append(label, out);
+    live([k], () => {
+      const point = C.multiplyPoint(+k.value);
+      label.firstChild.textContent = `Private key k: ${k.value}`;
+      const is = (a, b) => a[0] === b[0] && a[1] === b[1];
+      out.innerHTML = `<svg class="curve" viewBox="-1.5 -1.5 20 20" role="img" aria-label="All points on the curve, with the public key marked">${
+        Array.from({ length: 17 }, (_, i) => `<path d="M${i} 0V16M0 ${i}H16"/>`).join('')}${
+        dots.map(d => `<circle cx="${d[0]}" cy="${16 - d[1]}" r="${is(d, point) ? 0.6 : 0.28}" class="${is(d, point) ? 'on' : ''}"/>`).join('')}</svg>`;
+      out.append(line('Public key', `${k.value} × G = (${point.join(', ')})`), note('Move the key by one and the point jumps somewhere else.'));
+    });
+  },
+
+  async 'digital-signatures'(box) {
+    const signed = text('I, Nila, agree to pay 100'), got = text('I, Nila, agree to pay 100'), out = result();
+    const how = { name: 'ECDSA', hash: 'SHA-256' };
+    const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+    box.append(labelled('Nila signs this', signed), labelled('You receive this (try changing it)', got), out);
+    live([signed, got], latest(async () => {
+      const signature = await crypto.subtle.sign(how, keys.privateKey, C.toBytes(signed.value));
+      const ok = await crypto.subtle.verify(how, keys.publicKey, signature, C.toBytes(got.value));
+      return () => out.replaceChildren(line('Signature', C.toHex(signature)),
+        note(ok ? 'Valid. Nila signed exactly this.' : 'Not valid. This is not what Nila signed.', ok ? 'good' : 'bad'));
+    }));
+  },
+
+  'tls'(box) {
+    const steps = [['Browser', 'Hello. Here is my half of the key exchange.', 'Open'], ['Website', 'Hello. Here is my half.', 'Open'],
+      ['Both', 'We now have the same secret, and never sent it.', 'Secret made'], ['Website', 'Here is my certificate, and my signature to prove it is mine.', 'Locked'],
+      ['Both', 'We checked that nobody changed the hello messages.', 'Locked'], ['Browser', 'GET /my-messages', 'Locked']];
+    let shown = 1;
+    const list = h('ol', { className: 'talk' }), next = button('Next step', () => { shown = shown === steps.length ? 1 : shown + 1; draw(); });
+    const draw = () => {
+      list.replaceChildren(...steps.slice(0, shown).map(([who, says, state]) => h('li', {}, h('b', { textContent: who }), h('span', { textContent: says }), h('em', { className: state === 'Open' ? 'bad' : 'good', textContent: state }))));
+      next.textContent = shown === steps.length ? 'Start again' : 'Next step';
+    };
+    box.append(list, next);
+    draw();
+  },
+
+  'post-quantum'(box) {
+    const out = result();
+    let keys = C.lweKeys(random);
+    const send = bit => {
+      const locked = C.lweEncrypt(keys.rows, bit, random), { left, bit: opened } = C.lweDecrypt(keys.secret, locked);
+      out.replaceChildren(line('Secret', keys.secret.join(', ')),
+        line('One public equation', `${keys.rows[0].a.map((n, i) => `${n}·s${i + 1}`).join(' + ')} ≈ ${keys.rows[0].b} (mod 97)`),
+        line('Locked bit', `(${locked.u.join(', ')}), ${locked.v}`), line('After removing the secret', String(left)),
+        note(`${left} is close to ${opened ? '48, so the bit is 1' : '0 (or 97, which is the same place), so the bit is 0'}. The small mistakes did not matter.`, 'good'));
+    };
+    box.append(row(button('Lock a 0', () => send(0)), button('Lock a 1', () => send(1)), button('New keys', () => { keys = C.lweKeys(random); send(1); })), out);
+    send(1);
+  },
+};
+
+const methods = [{"id":"base64","title":"Base64","summary":"Base64 is not encryption. It is a way to write any data using only plain letters, numbers and a few symbols.","group":"Before you start","html":"\u003ch1>Base64\u003c/h1>\n\u003cp>Base64 is not encryption. It is a way to write any data using only plain letters, numbers and a few symbols.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Some systems, like email, were built to carry text only. Base64 turns pictures, files or keys into text so they can travel safely through those systems.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Turn the data into bits.\u003c/li>\u003cli>Cut the bits into groups of 6 instead of 8.\u003c/li>\u003cli>Each group is a number from 0 to 63. Swap it for a character from this list: \u003ccode>A-Z a-z 0-9 + /\u003c/code>.\u003c/li>\u003cli>If the last group is short, add \u003ccode>=\u003c/code> to fill the space.\u003c/li>\u003c/ol>\n\u003cp>Example: \u003ccode>Hi!\u003c/code> becomes \u003ccode>SGkh\u003c/code>.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>There is nothing to break. There is no key, so anyone can turn it back. If you see text ending in \u003ccode>=\u003c/code>, try decoding it.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, for moving data around. Never for hiding it. A password stored in Base64 is a password anyone can read.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>A website stores your password as \u003ccode>Y2F0\u003c/code>. Is it safe?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>No. Decode it and you get \u003ccode>cat\u003c/code>. No key was needed.\u003c/p>\n\u003c/details>"},{"id":"caesar","title":"Caesar cipher","summary":"Move every letter the same number of places along the alphabet.","group":"Old ciphers and first ideas","html":"\u003ch1>Caesar cipher\u003c/h1>\n\u003cp>Move every letter the same number of places along the alphabet.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Julius Caesar is said to have used this for private letters, with a shift of 3. The secret, called the \u003cstrong>key\u003c/strong>, is how far you move.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Pick a key from 1 to 25.\u003c/li>\u003cli>Move each letter forward that many places. After Z, start again at A.\u003c/li>\u003cli>To read it, move each letter back by the same key.\u003c/li>\u003c/ol>\n\u003cp>Example with key 3: \u003ccode>HELLO\u003c/code> becomes \u003ccode>KHOOR\u003c/code>.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>There are only 25 keys. Try them all and read the one that makes sense. This is called a \u003cstrong>brute force\u003c/strong> attack.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>No. It is only for learning and puzzles. ROT13, which hides spoilers online, is a Caesar cipher with key 13.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Why does using key 13 twice give back the original message?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>There are 26 letters, and 13 + 13 = 26. You go all the way around and land where you started.\u003c/p>\n\u003c/details>"},{"id":"atbash","title":"Atbash cipher","summary":"Flip the alphabet. A becomes Z, B becomes Y, and so on.","group":"Old ciphers and first ideas","html":"\u003ch1>Atbash cipher\u003c/h1>\n\u003cp>Flip the alphabet. A becomes Z, B becomes Y, and so on.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Atbash is very old. It was first used with the Hebrew alphabet, and its name comes from the Hebrew letters it swaps.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Write the alphabet forwards.\u003c/li>\u003cli>Write it backwards underneath.\u003c/li>\u003cli>Swap each letter for the one below it.\u003c/li>\u003c/ol>\n\u003cp>Example: \u003ccode>HELLO\u003c/code> becomes \u003ccode>SVOOL\u003c/code>. Do it again and you get \u003ccode>HELLO\u003c/code> back.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>There is no key. Anyone who knows the method can read the message at once.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>No. But it teaches an important rule: \u003cstrong>a good cipher must stay safe even when everyone knows how it works.\u003c/strong> Only the key should be secret. This is called Kerckhoffs's principle.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>What is the key in Atbash?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>There isn't one. The method itself is the only secret, and that is why it is weak.\u003c/p>\n\u003c/details>"},{"id":"substitution","title":"Substitution cipher","summary":"Mix up the whole alphabet, then swap each letter for its partner.","group":"Old ciphers and first ideas","html":"\u003ch1>Substitution cipher\u003c/h1>\n\u003cp>Mix up the whole alphabet, then swap each letter for its partner.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Caesar only slides the alphabet. Here the new alphabet can be in any order, so there are far more keys to try.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Pick a key word, for example \u003ccode>ZEBRA\u003c/code>.\u003c/li>\u003cli>Write it first, then the unused letters in order: \u003ccode>ZEBRACDFGHIJKLMNOPQSTUVWXY\u003c/code>.\u003c/li>\u003cli>A becomes the first letter, B the second, and so on.\u003c/li>\u003c/ol>\n\u003cp>Example with key word \u003ccode>ZEBRA\u003c/code>: \u003ccode>HELLO\u003c/code> becomes \u003ccode>FAJJM\u003c/code>.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>There are about 400,000,000,000,000,000,000,000,000 possible alphabets, so trying them all is hopeless. But you don't need to.\u003c/p>\n\u003cp>In English, E is the most common letter, then T, then A. Count the letters in the secret message. The most common one is probably E. This is called \u003cstrong>frequency analysis\u003c/strong>.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>No. It shows that a huge number of keys is not enough. The output must not show patterns either.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>In \u003ccode>FAJJM\u003c/code>, which two letters give the attacker a clue?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>\u003ccode>JJ\u003c/code>. A double letter stays a double letter, and in English that is often LL, EE, SS or OO.\u003c/p>\n\u003c/details>"},{"id":"vigenere","title":"Vigenère cipher","summary":"Many Caesar ciphers, taking turns. A word decides the shifts.","group":"Old ciphers and first ideas","html":"\u003ch1>Vigenère cipher\u003c/h1>\n\u003cp>Many Caesar ciphers, taking turns. A word decides the shifts.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>If E always turns into the same letter, counting letters breaks the cipher. Vigenère makes E turn into different letters in different places.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Pick a key word, for example \u003ccode>LEMON\u003c/code>.\u003c/li>\u003cli>Write it again and again under the message.\u003c/li>\u003cli>Each key letter is a shift: A = 0, B = 1, C = 2 and so on.\u003c/li>\u003cli>Move each message letter by the shift under it.\u003c/li>\u003c/ol>\n\u003cp>Example with key \u003ccode>LEMON\u003c/code>: \u003ccode>ATTACKATDAWN\u003c/code> becomes \u003ccode>LXFOPVEFRNHR\u003c/code>.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>The key repeats. If it has 5 letters, then every 5th letter used the same shift. Work out the key length, split the message into 5 piles, and each pile is just a Caesar cipher.\u003c/p>\n\u003cp>People thought this cipher could not be broken for about 300 years.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>No. The lesson is that \u003cstrong>repeating a key is dangerous\u003c/strong>.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>What happens if the key is one letter long?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>It becomes a plain Caesar cipher.\u003c/p>\n\u003c/details>"},{"id":"rail-fence","title":"Rail fence cipher","summary":"Keep the letters the same, but change their order.","group":"Old ciphers and first ideas","html":"\u003ch1>Rail fence cipher\u003c/h1>\n\u003cp>Keep the letters the same, but change their order.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>The ciphers before this one \u003cem>replace\u003c/em> letters. This one \u003cem>moves\u003c/em> them. Moving is called \u003cstrong>transposition\u003c/strong>, and replacing is called \u003cstrong>substitution\u003c/strong>.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Pick a number of rails (rows).\u003c/li>\u003cli>Write the message in a zigzag, down and up across the rails.\u003c/li>\u003cli>Read the rails one by one, left to right.\u003c/li>\u003c/ol>\n\u003cp>Example with 3 rails: \u003ccode>WEAREDISCOVERED\u003c/code> becomes \u003ccode>WECRERDSOEEAIVD\u003c/code>.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>There are only a few useful rail counts, so try them all. There is also a clue: the letter counts look like normal English, so you know the letters were only moved.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Not alone. But modern ciphers like AES do both jobs, replacing and moving, many times over.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>You count the letters in a secret message and E is still the most common. What kind of cipher is it probably?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>A transposition cipher. The letters were moved, not replaced.\u003c/p>\n\u003c/details>"},{"id":"xor","title":"XOR","summary":"Compare two bits. Same gives 0, different gives 1. Almost all modern encryption uses this.","group":"Old ciphers and first ideas","html":"\u003ch1>XOR\u003c/h1>\n\u003cp>Compare two bits. Same gives 0, different gives 1. Almost all modern encryption uses this.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Computers store letters as bits. XOR mixes message bits with key bits, and doing it a second time undoes it.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003ctable>\u003ctr>\u003cth>Message bit\u003c/th>\u003cth>Key bit\u003c/th>\u003cth>Result\u003c/th>\u003c/tr>\u003ctr>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>0\u003c/td>\u003ctd>1\u003c/td>\u003ctd>1\u003c/td>\u003c/tr>\u003ctr>\u003ctd>1\u003c/td>\u003ctd>0\u003c/td>\u003ctd>1\u003c/td>\u003c/tr>\u003ctr>\u003ctd>1\u003c/td>\u003ctd>1\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003c/table>\n\u003cp>Example: \u003ccode>H\u003c/code> is \u003ccode>01001000\u003c/code> and \u003ccode>K\u003c/code> is \u003ccode>01001011\u003c/code>. XOR gives \u003ccode>00000011\u003c/code>. XOR that with \u003ccode>K\u003c/code> again and you get \u003ccode>H\u003c/code> back.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>If the key is one byte, there are only 256 keys. A computer tries them all at once. If the key is short and repeats, it breaks like Vigenère.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Not with a short key. But AES and ChaCha20 both use XOR inside. The hard part is making a key stream nobody can guess.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>What do you get when you XOR something with itself?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>All zeros. Every bit matches.\u003c/p>\n\u003c/details>"},{"id":"one-time-pad","title":"One-time pad","summary":"The one cipher that is proven to be unbreakable, if you follow the rules.","group":"Old ciphers and first ideas","html":"\u003ch1>One-time pad\u003c/h1>\n\u003cp>The one cipher that is proven to be unbreakable, if you follow the rules.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Use a random key as long as the message, and use it only once.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Make a random key, one letter for each message letter.\u003c/li>\u003cli>Shift each message letter by its key letter, like Vigenère.\u003c/li>\u003cli>Destroy the key after one use.\u003c/li>\u003c/ol>\n\u003cp>Example: \u003ccode>HELLO\u003c/code> with key \u003ccode>XMCKL\u003c/code> becomes \u003ccode>EQNVZ\u003c/code>.\u003c/p>\n\u003ch2>Why it can't be broken\u003c/h2>\n\u003cp>For \u003ccode>EQNVZ\u003c/code> there is a key that gives \u003ccode>HELLO\u003c/code>. There is another key that gives \u003ccode>LATER\u003c/code>. There is a key for every five-letter word. An attacker who tries every key sees every possible message and cannot tell which is real.\u003c/p>\n\u003ch2>How people break the rules\u003c/h2>\n\u003cul>\u003cli>The key was used twice.\u003c/li>\u003cli>The key was not really random.\u003c/li>\u003cli>The key was stolen on the way.\u003c/li>\u003c/ul>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Rarely. You must first share a secret key as long as everything you will ever say. If you can do that safely, you could often just share the message.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Why isn't Vigenère unbreakable too?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>Its key is short, repeats, and is usually a real word. Each of those gives the attacker a pattern.\u003c/p>\n\u003c/details>"},{"id":"hashing","title":"Hashing (SHA-256)","summary":"Turn any data into a short fingerprint. You cannot turn it back.","group":"Fingerprints and checks","html":"\u003ch1>Hashing (SHA-256)\u003c/h1>\n\u003cp>Turn any data into a short fingerprint. You cannot turn it back.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>A hash has no key and no way to decrypt. The same input always gives the same fingerprint, and a tiny change gives a completely different one.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>The data is cut into blocks.\u003c/li>\u003cli>Each block is mixed into the result many times.\u003c/li>\u003cli>You always get 256 bits, for one letter or for a whole film.\u003c/li>\u003c/ol>\n\u003cp>Example: \u003ccode>hello\u003c/code> gives a hash starting \u003ccode>2cf24dba\u003c/code>. \u003ccode>hallo\u003c/code> gives one starting \u003ccode>d3751d33\u003c/code>.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>You can't go backwards, but you can guess. If the input is a short word, an attacker hashes many words until one matches.\u003c/p>\n\u003cp>Older hashes, MD5 and SHA-1, are broken in another way: people can make two different files with the same hash.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, SHA-256 is trusted. It checks downloads, names Git objects in newer repositories, and is part of digital signatures. For passwords, plain SHA-256 is \u003cstrong>not\u003c/strong> enough. See the next page.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Is hashing a kind of encryption?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>No. Encryption can be undone with the key. A hash can't be undone by anyone.\u003c/p>\n\u003c/details>"},{"id":"password-hashing","title":"Password hashing and salt","summary":"How a website can check your password without storing it.","group":"Fingerprints and checks","html":"\u003ch1>Password hashing and salt\u003c/h1>\n\u003cp>How a website can check your password without storing it.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>A good site never saves your password. It saves a hash, and it makes that hash slow and different for every person.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Make a random value called a \u003cstrong>salt\u003c/strong> for each user.\u003c/li>\u003cli>Hash the password and salt together.\u003c/li>\u003cli>Repeat it many thousands of times, so each guess is slow.\u003c/li>\u003cli>Save the salt and the result. The salt does not need to be secret.\u003c/li>\u003c/ol>\n\u003cp>When you log in, the site does the same steps and compares.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>Without a salt, two people with the same password have the same hash, and attackers can use ready-made lists. With a salt, each person must be attacked separately. A weak password like \u003ccode>123456\u003c/code> is still guessed quickly.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes. Choose \u003cstrong>Argon2id\u003c/strong> for new systems. scrypt, bcrypt and PBKDF2 are also used. The demo uses PBKDF2 because browsers have it built in.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Why do we want a password hash to be slow?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>You wait a moment once, when you log in. An attacker has to wait for every one of millions of guesses.\u003c/p>\n\u003c/details>"},{"id":"hmac","title":"HMAC","summary":"A hash with a secret key. It proves a message was not changed.","group":"Fingerprints and checks","html":"\u003ch1>HMAC\u003c/h1>\n\u003cp>A hash with a secret key. It proves a message was not changed.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Anyone can hash a message. If an attacker changes the message, they can make a new hash too. HMAC mixes in a secret key, so only people with the key can make the right tag.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Two people share a secret key.\u003c/li>\u003cli>The sender makes a \u003cstrong>tag\u003c/strong> from the message and the key.\u003c/li>\u003cli>The receiver makes the tag again and compares.\u003c/li>\u003cli>If the tags match, the message is unchanged and came from someone with the key.\u003c/li>\u003c/ol>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>HMAC with SHA-256 is strong. Problems come from weak keys, leaked keys, or code that forgets to check the tag.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes. Web APIs, payment messages and login tokens use it all the time.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Does HMAC hide the message?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>No. Anyone can still read it. HMAC only shows whether it was changed.\u003c/p>\n\u003c/details>"},{"id":"aes","title":"AES","summary":"The most used cipher in the world. It locks your phone, your Wi-Fi and most websites.","group":"One shared key","html":"\u003ch1>AES\u003c/h1>\n\u003cp>The most used cipher in the world. It locks your phone, your Wi-Fi and most websites.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>One secret key locks and unlocks the data. This is called \u003cstrong>symmetric\u003c/strong> encryption.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003cp>AES takes 16 bytes at a time and repeats a few steps 10, 12 or 14 times:\u003c/p>\n\u003col>\u003cli>\u003cstrong>Replace\u003c/strong> each byte using a table.\u003c/li>\u003cli>\u003cstrong>Move\u003c/strong> the rows.\u003c/li>\u003cli>\u003cstrong>Mix\u003c/strong> the columns.\u003c/li>\u003cli>\u003cstrong>XOR\u003c/strong> with a part of the key.\u003c/li>\u003c/ol>\n\u003cp>These are the ideas from the old ciphers, done together many times.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>Nobody knows a practical way to break AES itself. A 128-bit key has about 340 billion billion billion billion possible values. Attackers go around it: weak passwords, stolen keys, or bad use of the cipher.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, in \u003cstrong>GCM\u003c/strong> mode, which also notices if someone changes the data. Never use the same key and nonce (the one-time number) for two messages.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>If AES is so strong, how do locked files still get opened?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>People guess the password. The key is only as strong as the password it was made from.\u003c/p>\n\u003c/details>"},{"id":"block-modes","title":"Block modes: ECB and CBC","summary":"A strong cipher used in the wrong way still leaks the picture.","group":"One shared key","html":"\u003ch1>Block modes: ECB and CBC\u003c/h1>\n\u003cp>A strong cipher used in the wrong way still leaks the picture.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>AES locks only 16 bytes at a time. A \u003cstrong>mode\u003c/strong> decides how to handle longer data.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003cul>\u003cli>\u003cstrong>ECB\u003c/strong> locks every block separately. Two equal blocks give two equal results.\u003c/li>\u003cli>\u003cstrong>CBC\u003c/strong> mixes each block with the one before it, so equal blocks look different.\u003c/li>\u003cli>\u003cstrong>GCM\u003c/strong> and \u003cstrong>CTR\u003c/strong> make a stream of random-looking bits and XOR it with the data. GCM also adds a tag, like HMAC.\u003c/li>\u003c/ul>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>Lock a picture with ECB and you can still see its shape, because areas of the same colour stay the same. The key was never found, but the secret is out.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Use GCM. Avoid ECB. CBC still exists in older systems, but it needs an extra check like HMAC.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Which old cipher has the same weakness as ECB?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>The substitution cipher. The same input always gives the same output, so patterns stay visible.\u003c/p>\n\u003c/details>"},{"id":"chacha20","title":"ChaCha20","summary":"A fast modern cipher that makes an endless stream of random-looking bytes.","group":"One shared key","html":"\u003ch1>ChaCha20\u003c/h1>\n\u003cp>A fast modern cipher that makes an endless stream of random-looking bytes.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>It copies the one-time pad. Instead of sharing a huge random key, you share a small key and grow it into a long \u003cstrong>keystream\u003c/strong>.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Start with a 256-bit key, a counter and a \u003cstrong>nonce\u003c/strong>, a number used once.\u003c/li>\u003cli>Mix them with only three operations: add, rotate and XOR. Do 20 rounds.\u003c/li>\u003cli>This gives 64 bytes of keystream. Raise the counter for more.\u003c/li>\u003cli>XOR the keystream with the message.\u003c/li>\u003c/ol>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>The cipher is strong, but reusing a nonce with the same key is a disaster. Both messages get the same keystream. XOR the two locked messages and the keystream disappears. If you know one message, you can read the other.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, together with Poly1305, which checks for changes. It is very fast on phones, and is used in HTTPS, SSH and WireGuard.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Which rule of the one-time pad does nonce reuse break?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>Never use the same key stream twice.\u003c/p>\n\u003c/details>"},{"id":"diffie-hellman","title":"Diffie-Hellman key exchange","summary":"Two strangers agree on a secret while everyone is listening.","group":"Two keys","html":"\u003ch1>Diffie-Hellman key exchange\u003c/h1>\n\u003cp>Two strangers agree on a secret while everyone is listening.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Symmetric ciphers need a shared key. How do you share it over the open internet? In 1976 Diffie and Hellman showed that you don't have to send it at all.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Everyone knows a prime \u003ccode>p\u003c/code> and a number \u003ccode>g\u003c/code>.\u003c/li>\u003cli>Alice picks a secret \u003ccode>a\u003c/code> and sends \u003ccode>A = g^a mod p\u003c/code>.\u003c/li>\u003cli>Bob picks a secret \u003ccode>b\u003c/code> and sends \u003ccode>B = g^b mod p\u003c/code>.\u003c/li>\u003cli>Alice works out \u003ccode>B^a mod p\u003c/code>. Bob works out \u003ccode>A^b mod p\u003c/code>. Both get the same number.\u003c/li>\u003c/ol>\n\u003cp>\u003ccode>mod\u003c/code> means the remainder after dividing.\u003c/p>\n\u003cp>Example with p = 23 and g = 5: a = 6 gives A = 8, b = 15 gives B = 19. Both get the secret 2.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>With small numbers, just try every \u003ccode>a\u003c/code>. Real systems use numbers with 600 digits or more, and then nobody knows a fast way on a normal computer.\u003c/p>\n\u003cp>It also doesn't say \u003cstrong>who\u003c/strong> you are talking to. An attacker in the middle could swap keys with both sides. Signatures fix this.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, mostly the elliptic curve version, called X25519.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Which numbers can the listener see?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>p, g, A and B. Not a, b or the shared secret.\u003c/p>\n\u003c/details>"},{"id":"rsa","title":"RSA","summary":"Two keys. One is public and locks. The other is private and unlocks.","group":"Two keys","html":"\u003ch1>RSA\u003c/h1>\n\u003cp>Two keys. One is public and locks. The other is private and unlocks.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>It works like an open padlock you give to everyone. Anyone can snap it shut, but only you have the key. This is \u003cstrong>asymmetric\u003c/strong> encryption.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Pick two secret primes \u003ccode>p\u003c/code> and \u003ccode>q\u003c/code>. Multiply them: \u003ccode>n = p × q\u003c/code>.\u003c/li>\u003cli>Work out \u003ccode>φ = (p − 1) × (q − 1)\u003c/code>.\u003c/li>\u003cli>Pick \u003ccode>e\u003c/code>. The public key is \u003ccode>(n, e)\u003c/code>.\u003c/li>\u003cli>Find \u003ccode>d\u003c/code> so that \u003ccode>e × d\u003c/code> leaves 1 when divided by \u003ccode>φ\u003c/code>. This is the private key.\u003c/li>\u003cli>Lock: \u003ccode>c = m^e mod n\u003c/code>. Unlock: \u003ccode>m = c^d mod n\u003c/code>.\u003c/li>\u003c/ol>\n\u003cp>Example: p = 61, q = 53, so n = 3233. With e = 17, d = 2753. The number 65 becomes 2790.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>If you can split \u003ccode>n\u003c/code> back into \u003ccode>p\u003c/code> and \u003ccode>q\u003c/code>, you can find \u003ccode>d\u003c/code>. That is easy for 3233. For a real \u003ccode>n\u003c/code> with 617 digits, nobody can do it with today's computers. A large enough quantum computer could.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, with 2048 bits or more and with safe padding (OAEP or PSS). The demo is \"textbook RSA\", which is only for learning.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Why don't we use RSA to lock a whole film?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>It is slow and can only lock small pieces. We lock the film with AES, then lock the small AES key with RSA.\u003c/p>\n\u003c/details>"},{"id":"elliptic-curves","title":"Elliptic curves","summary":"The same job as Diffie-Hellman, with much smaller keys.","group":"Two keys","html":"\u003ch1>Elliptic curves\u003c/h1>\n\u003cp>The same job as Diffie-Hellman, with much smaller keys.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>Take points on a special curve. There is a rule for adding two points that gives a third point on the curve. Adding is easy. Undoing it is very hard.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Everyone agrees on a curve and a starting point \u003ccode>G\u003c/code>.\u003c/li>\u003cli>Your private key is a number \u003ccode>k\u003c/code>.\u003c/li>\u003cli>Your public key is the point \u003ccode>k × G\u003c/code>, which means G added to itself \u003ccode>k\u003c/code> times.\u003c/li>\u003c/ol>\n\u003cp>Example on the tiny curve \u003ccode>y² = x³ + 2x + 2 mod 17\u003c/code> with G = (5, 1): 2G = (6, 3) and 3G = (10, 6).\u003c/p>\n\u003cp>The points jump around with no clear order. That is why finding \u003ccode>k\u003c/code> from the point is hard.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>Our tiny curve has only 19 results, so you can try them all. A real curve has around 2^256. A large enough quantum computer could break it.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes. A 256-bit curve key is about as strong as a 3072-bit RSA key. Phones, chat apps and websites use X25519 and P-256.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Why are smaller keys useful?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>Less data to send and less work to do. That matters on phones and small devices.\u003c/p>\n\u003c/details>"},{"id":"digital-signatures","title":"Digital signatures","summary":"Prove who wrote something, and that nobody changed it.","group":"Two keys","html":"\u003ch1>Digital signatures\u003c/h1>\n\u003cp>Prove who wrote something, and that nobody changed it.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>RSA and curves have two keys. For signatures, we use them the other way around. The \u003cstrong>private\u003c/strong> key signs, and the \u003cstrong>public\u003c/strong> key checks.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>Hash the message.\u003c/li>\u003cli>Use the private key on the hash. The result is the signature.\u003c/li>\u003cli>Anyone with the public key can check it.\u003c/li>\u003cli>Change one letter of the message and the check fails.\u003c/li>\u003c/ol>\n\u003ch2>Signature or HMAC?\u003c/h2>\n\u003cp>With HMAC, both people have the same key, so either could have made the tag. With a signature, only one person has the private key. That gives stronger proof.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>Stolen private keys, or trusting the wrong public key. For ECDSA, using the same random number twice reveals the private key. This really happened with the PlayStation 3.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes. App updates, signed Git commits, websites and passkeys all use signatures. Ed25519 and ECDSA are common.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Does a signature hide the message?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>No. It only proves who signed it and that it was not changed.\u003c/p>\n\u003c/details>"},{"id":"tls","title":"TLS: everything together","summary":"The padlock in your browser uses almost every idea on this list.","group":"All together, and next","html":"\u003ch1>TLS: everything together\u003c/h1>\n\u003cp>The padlock in your browser uses almost every idea on this list.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>No single method does everything. TLS joins them so you can talk privately to a website you have never met.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003col>\u003cli>\u003cstrong>Hello.\u003c/strong> Your browser and the site swap key exchange values. (\u003cem>Elliptic curves, Diffie-Hellman\u003c/em>)\u003c/li>\u003cli>\u003cstrong>Shared secret.\u003c/strong> Both sides work out the same secret without sending it.\u003c/li>\u003cli>\u003cstrong>Certificate.\u003c/strong> The site shows a document that links its name to its public key, signed by a company your browser trusts. (\u003cem>Digital signatures\u003c/em>)\u003c/li>\u003cli>\u003cstrong>Proof.\u003c/strong> The site signs the conversation so far, to show it owns that key. (\u003cem>Hashing, signatures\u003c/em>)\u003c/li>\u003cli>\u003cstrong>Check.\u003c/strong> Both sides confirm nobody changed the hello messages. (\u003cem>HMAC\u003c/em>)\u003c/li>\u003cli>\u003cstrong>Talk.\u003c/strong> All data is locked with a fast cipher. (\u003cem>AES-GCM or ChaCha20\u003c/em>)\u003c/li>\u003c/ol>\n\u003cp>This is TLS 1.3, slightly simplified.\u003c/p>\n\u003ch2>How it breaks\u003c/h2>\n\u003cp>Usually around the edges: old versions, stolen keys, or people clicking past warnings.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, always. Use TLS 1.3, or 1.2 if you must.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Does the padlock mean the website is honest?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>No. It means your connection is private and the name is right. A fake shop can have a padlock too.\u003c/p>\n\u003c/details>"},{"id":"post-quantum","title":"Post-quantum cryptography","summary":"New locks for a time when quantum computers are powerful.","group":"All together, and next","html":"\u003ch1>Post-quantum cryptography\u003c/h1>\n\u003cp>New locks for a time when quantum computers are powerful.\u003c/p>\n\u003ch2>The idea\u003c/h2>\n\u003cp>A large quantum computer could break RSA, Diffie-Hellman and elliptic curves. None that big is known to exist yet. But someone can save locked data today and open it later, so the change has started.\u003c/p>\n\u003ch2>How it works\u003c/h2>\n\u003cp>Many new methods hide a secret with small mistakes. This is called \u003cstrong>learning with errors\u003c/strong>.\u003c/p>\n\u003col>\u003cli>Pick a secret list of numbers.\u003c/li>\u003cli>Publish many equations about it, but make each answer slightly wrong.\u003c/li>\u003cli>Without the mistakes, solving it is school maths. With them, and with big lists, nobody knows a fast way, even on a quantum computer.\u003c/li>\u003c/ol>\n\u003cp>The demo locks one bit, 0 or 1. Its numbers are tiny and are not safe.\u003c/p>\n\u003ch2>What stays safe?\u003c/h2>\n\u003cp>AES-256 and SHA-256 are still thought to be strong enough. The two-key methods are the ones that need replacing.\u003c/p>\n\u003ch2>Use it today?\u003c/h2>\n\u003cp>Yes, it has begun. In 2024 NIST published \u003cstrong>ML-KEM\u003c/strong> for sharing keys, and \u003cstrong>ML-DSA\u003c/strong> and \u003cstrong>SLH-DSA\u003c/strong> for signatures. Browsers already use ML-KEM together with X25519.\u003c/p>\n\u003ch2>Question\u003c/h2>\n\u003cp>Why use the old and new methods together?\u003c/p>\n\u003cdetails>\u003csummary>Answer\u003c/summary>\n\u003cp>The new ones have been tested for less time. If one of the two breaks, the other still protects you.\u003c/p>\n\u003c/details>"}];
+const main = document.getElementById('main'), menu = document.getElementById('menu');
+const groups = [...new Set(methods.map(m => m.group))];
+const links = (group, long) => methods.filter(m => m.group === group).map(m => h('li', {}, long
+  ? h('a', { href: `#${m.id}` }, h('b', { textContent: m.title }), h('span', { textContent: m.summary }))
+  : h('a', { href: `#${m.id}`, textContent: m.title })));
+document.getElementById('list').append(...groups.flatMap(g => [h('h2', { textContent: g }), h('ul', {}, links(g))]));
+menu.append(h('option', { value: '', textContent: 'All methods' }), ...groups.map(g => h('optgroup', { label: g }, methods.filter(m => m.group === g).map(m => h('option', { value: m.id, textContent: m.title })))));
+menu.onchange = () => { location.hash = menu.value; };
+
+async function show(first) {
+  const index = methods.findIndex(m => m.id === location.hash.slice(1)), method = methods[index];
+  document.querySelectorAll('nav li a').forEach(a => a.hash === `#${method?.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  menu.value = method?.id ?? '';
+  document.title = method ? `${method.title} | Crypto Playground` : 'Crypto Playground';
+  if (!method) {
+    main.replaceChildren(h('div', { className: 'home' }, h('h1', { textContent: 'Learn cryptography by trying it' }),
+      h('p', { textContent: 'Twenty methods in simple English, from Caesar to post-quantum. Start at the top, or pick any one.' }),
+      ...groups.flatMap(g => [h('h2', { textContent: g }), h('ul', {}, links(g, true))])));
+  } else {
+    const article = h('article', { innerHTML: method.html }), box = h('section', { className: 'demo' }, h('h2', { textContent: 'Try it' }));
+    article.querySelector('h1 + p').after(box);
+    const step = (m, label) => m ? h('a', { href: `#${m.id}`, textContent: `${label}: ${m.title}` }) : h('span');
+    main.replaceChildren(article, h('div', { className: 'pager' }, step(methods[index - 1], 'Previous'), step(methods[index + 1], 'Next')));
+    if (!crypto.subtle && /subtle|sha256|pbkdf2/.test(demos[method.id])) box.append(note('This demo needs a secure page. Open it over https or on localhost.'));
+    else await demos[method.id](box);
+  }
+  if (!first) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', () => show());
+show(true);
+</script>
+</body>
+</html>

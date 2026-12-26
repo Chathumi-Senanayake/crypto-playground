@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Playground</title>
+<meta name="description" content="Learn 20 cryptography methods in simple English, and try each one.">
+<style>
+:root { color-scheme: light dark; --bg:#eef2f1; --panel:#fff; --ink:#14272b; --soft:#4d6468; --line:#c6d2d1; --key:#ffd23f; --keyink:#14272b; --link:#00606b; --good:#0b6b3a; --bad:#ad2433; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+@media (prefers-color-scheme:dark) { :root { --bg:#0f1c1f; --panel:#172a2e; --ink:#e3ecea; --soft:#9fb4b5; --line:#2f484c; --link:#6fd0d8; --good:#72d69b; --bad:#ff9a9f; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:1.0625rem/1.6 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif; display:grid; grid-template-columns:17rem minmax(0,1fr); min-height:100vh; }
+a { color:var(--link); }
+:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+nav { border-right:1px solid var(--line); padding:1.5rem 1rem; position:sticky; top:0; height:100vh; overflow:auto; }
+nav > a { font-weight:700; font-size:1.25rem; color:var(--ink); text-decoration:none; padding:0 .6rem; }
+nav h2 { font-size:.875rem; font-weight:600; color:var(--soft); margin:1.25rem .6rem .25rem; }
+nav ul, .home ul { list-style:none; margin:0; padding:0; }
+nav li a { display:block; padding:.2rem .6rem; border-radius:4px; color:var(--ink); text-decoration:none; font-size:1rem; }
+nav li a:hover { background:var(--panel); }
+nav li a[aria-current] { background:var(--key); color:var(--keyink); font-weight:600; }
+#menu { display:none; }
+main { padding:2.5rem clamp(1rem,5vw,4rem) 4rem; max-width:58rem; outline:none; }
+h1 { font-size:clamp(2rem,5vw,2.75rem); line-height:1.15; margin:0 0 .5rem; letter-spacing:-.015em; text-wrap:balance; }
+main h2 { font-size:1.3rem; margin:2rem 0 .4rem; }
+article > p, article > ul, article > ol, article > details { max-width:40rem; }
+h1 + p { font-size:1.2rem; color:var(--soft); margin-top:0; }
+code { font-family:var(--mono); font-size:.92em; overflow-wrap:anywhere; }
+article code { background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:.05em .3em; }
+table { border-collapse:collapse; font-size:1rem; } th,td { border:1px solid var(--line); padding:.3rem .9rem; text-align:left; } td { font-family:var(--mono); }
+.scroll { overflow-x:auto; }
+summary { cursor:pointer; font-weight:600; color:var(--link); }
+.demo { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1.25rem; margin:1.5rem 0 2rem; }
+.demo > h2 { margin:0 0 .75rem; }
+.row { display:flex; flex-wrap:wrap; gap:0 1rem; } .row .field { flex:1 1 13rem; } .row button { margin-right:0; }
+.field { margin-bottom:.9rem; } .field label { display:block; font-weight:600; font-size:.95rem; margin-bottom:.25rem; }
+input:not([type=checkbox]):not([type=range]), textarea, select { width:100%; font:1rem/1.4 var(--mono); color:inherit; background:var(--bg); border:1px solid var(--soft); border-radius:4px; padding:.5rem .6rem; }
+textarea { resize:vertical; } input[type=range] { width:100%; height:2rem; accent-color:var(--link); }
+.check { display:block; margin-bottom:.9rem; }
+button { font:inherit; font-weight:600; background:var(--key); color:var(--keyink); border:0; border-radius:4px; padding:.5rem 1rem; margin:.25rem 0; cursor:pointer; } button:hover { filter:brightness(.94); }
+.strip { display:flex; flex-wrap:wrap; gap:.4rem 2px; margin:.25rem 0 .75rem; }
+.cell { width:1.6rem; text-align:center; font-family:var(--mono); line-height:1.6rem; } .cell i,.cell b { display:block; height:1.6rem; white-space:pre; } .cell i { font-style:normal; color:var(--soft); } .cell b { background:var(--key); color:var(--keyink); border-radius:2px; }
+.line { margin:.4rem 0; } .line span { display:block; font-size:.9rem; color:var(--soft); } .line code { font-size:1rem; } .good code,.note.good,em.good { color:var(--good); } .bad code,.note.bad,em.bad { color:var(--bad); }
+.note { margin:.6rem 0; max-width:40rem; } .note.good,.note.bad { font-weight:600; }
+.tries { font-family:var(--mono); font-size:.95rem; padding-left:2.6rem; margin:.5rem 0; overflow-wrap:anywhere; } .tries .mark { background:var(--key); color:var(--keyink); font-weight:700; }
+.bars { display:flex; gap:2px; align-items:flex-end; margin:1rem 0 .5rem; } .bar { flex:1; text-align:center; font:.8rem var(--mono); } .bar u { display:block; background:var(--soft); border-radius:2px 2px 0 0; } .bar.mark u { background:var(--key); }
+.fence { display:grid; overflow-x:auto; font-family:var(--mono); margin:.5rem 0; padding-bottom:.4rem; } .fence b { background:var(--key); color:var(--keyink); text-align:center; border-radius:2px; }
+.pictures { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:1rem; margin-bottom:.75rem; } figure { margin:0; } canvas { width:100%; image-rendering:pixelated; display:block; border-radius:3px; } figcaption { font-size:.95rem; margin-top:.3rem; }
+.curve { width:min(100%,22rem); display:block; } .curve path { stroke:var(--line); stroke-width:.04; } .curve circle { fill:var(--soft); } .curve .on { fill:var(--key); stroke:var(--ink); stroke-width:.12; }
+.talk { list-style:none; padding:0; margin:0 0 .75rem; } .talk li { display:grid; grid-template-columns:5rem 1fr auto; gap:.75rem; padding:.5rem 0; border-bottom:1px solid var(--line); } .talk em { font-style:normal; font-weight:600; }
+.home li a { display:grid; grid-template-columns:14rem 1fr; gap:.25rem 1rem; padding:.55rem 0; border-top:1px solid var(--line); text-decoration:none; } .home li a:hover b { text-decoration:underline; } .home li span { color:var(--soft); }
+.pager { display:flex; justify-content:space-between; gap:1rem; margin-top:3rem; padding-top:1rem; border-top:1px solid var(--line); }
+@media (max-width:800px) { body { display:block; } nav { position:static; height:auto; border:0; border-bottom:1px solid var(--line); padding:.75rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; } nav > a { padding:0; white-space:nowrap; font-size:1.1rem; } nav div { display:none; } #menu { display:block; width:auto; min-width:0; max-width:55%; } main { padding-top:1.5rem; } .home li a { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav aria-label="Methods"><a href="#">Crypto Playground</a><div id="list"></div><select id="menu" aria-label="Choose a method"></select></nav>
+<main id="main" tabindex="-1"></main>
+<script type="module">
+/*CODE*/
+const methods = /*METHODS*/;
+const main = document.getElementById('main'), menu = document.getElementById('menu');
+const groups = [...new Set(methods.map(m => m.group))];
+const links = (group, long) => methods.filter(m => m.group === group).map(m => h('li', {}, long
+  ? h('a', { href: `#${m.id}` }, h('b', { textContent: m.title }), h('span', { textContent: m.summary }))
+  : h('a', { href: `#${m.id}`, textContent: m.title })));
+document.getElementById('list').append(...groups.flatMap(g => [h('h2', { textContent: g }), h('ul', {}, links(g))]));
+menu.append(h('option', { value: '', textContent: 'All methods' }), ...groups.map(g => h('optgroup', { label: g }, methods.filter(m => m.group === g).map(m => h('option', { value: m.id, textContent: m.title })))));
+menu.onchange = () => { location.hash = menu.value; };
+
+async function show(first) {
+  const index = methods.findIndex(m => m.id === location.hash.slice(1)), method = methods[index];
+  document.querySelectorAll('nav li a').forEach(a => a.hash === `#${method?.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  menu.value = method?.id ?? '';
+  document.title = method ? `${method.title} | Crypto Playground` : 'Crypto Playground';
+  if (!method) {
+    main.replaceChildren(h('div', { className: 'home' }, h('h1', { textContent: 'Learn cryptography by trying it' }),
+      h('p', { textContent: 'Twenty methods in simple English, from Caesar to post-quantum. Start at the top, or pick any one.' }),
+      ...groups.flatMap(g => [h('h2', { textContent: g }), h('ul', {}, links(g, true))])));
+  } else {
+    const article = h('article', { innerHTML: method.html }), box = h('section', { className: 'demo' }, h('h2', { textContent: 'Try it' }));
+    article.querySelector('h1 + p').after(box);
+    const step = (m, label) => m ? h('a', { href: `#${m.id}`, textContent: `${label}: ${m.title}` }) : h('span');
+    main.replaceChildren(article, h('div', { className: 'pager' }, step(methods[index - 1], 'Previous'), step(methods[index + 1], 'Next')));
+    if (!crypto.subtle && /subtle|sha256|pbkdf2/.test(demos[method.id])) box.append(note('This demo needs a secure page. Open it over https or on localhost.'));
+    else await demos[method.id](box);
+  }
+  if (!first) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', () => show());
+show(true);
+</script>
+</body>
+</html>
