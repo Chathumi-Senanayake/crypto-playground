@@ -23,13 +23,3 @@ Our tiny curve has only 19 results, so you can try them all. A real curve has ar
 ## Use it today?
 
 Yes. A 256-bit curve key is about as strong as a 3072-bit RSA key. Phones, chat apps and websites use X25519 and P-256.
-
-## Question
-
-Why are smaller keys useful?
-
-<details><summary>Answer</summary>
-
-Less data to send and less work to do. That matters on phones and small devices.
-
-</details>

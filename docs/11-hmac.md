@@ -20,13 +20,3 @@ HMAC with SHA-256 is strong. Problems come from weak keys, leaked keys, or code 
 ## Use it today?
 
 Yes. Web APIs, payment messages and login tokens use it all the time.
-
-## Question
-
-Does HMAC hide the message?
-
-<details><summary>Answer</summary>
-
-No. Anyone can still read it. HMAC only shows whether it was changed.
-
-</details>

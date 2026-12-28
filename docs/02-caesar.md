@@ -21,13 +21,3 @@ There are only 25 keys. Try them all and read the one that makes sense. This is 
 ## Use it today?
 
 No. It is only for learning and puzzles. ROT13, which hides spoilers online, is a Caesar cipher with key 13.
-
-## Question
-
-Why does using key 13 twice give back the original message?
-
-<details><summary>Answer</summary>
-
-There are 26 letters, and 13 + 13 = 26. You go all the way around and land where you started.
-
-</details>

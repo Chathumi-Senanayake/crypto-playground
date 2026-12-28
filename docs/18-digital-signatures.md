@@ -24,13 +24,3 @@ Stolen private keys, or trusting the wrong public key. For ECDSA, using the same
 ## Use it today?
 
 Yes. App updates, signed Git commits, websites and passkeys all use signatures. Ed25519 and ECDSA are common.
-
-## Question
-
-Does a signature hide the message?
-
-<details><summary>Answer</summary>
-
-No. It only proves who signed it and that it was not changed.
-
-</details>

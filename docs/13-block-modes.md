@@ -19,13 +19,3 @@ Lock a picture with ECB and you can still see its shape, because areas of the sa
 ## Use it today?
 
 Use GCM. Avoid ECB. CBC still exists in older systems, but it needs an extra check like HMAC.
-
-## Question
-
-Which old cipher has the same weakness as ECB?
-
-<details><summary>Answer</summary>
-
-The substitution cipher. The same input always gives the same output, so patterns stay visible.
-
-</details>

@@ -21,13 +21,3 @@ There are only a few useful rail counts, so try them all. There is also a clue: 
 ## Use it today?
 
 Not alone. But modern ciphers like AES do both jobs, replacing and moving, many times over.
-
-## Question
-
-You count the letters in a secret message and E is still the most common. What kind of cipher is it probably?
-
-<details><summary>Answer</summary>
-
-A transposition cipher. The letters were moved, not replaced.
-
-</details>

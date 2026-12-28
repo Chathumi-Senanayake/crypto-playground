@@ -22,13 +22,3 @@ Without a salt, two people with the same password have the same hash, and attack
 ## Use it today?
 
 Yes. Choose **Argon2id** for new systems. scrypt, bcrypt and PBKDF2 are also used. The demo uses PBKDF2 because browsers have it built in.
-
-## Question
-
-Why do we want a password hash to be slow?
-
-<details><summary>Answer</summary>
-
-You wait a moment once, when you log in. An attacker has to wait for every one of millions of guesses.
-
-</details>

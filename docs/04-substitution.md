@@ -23,13 +23,3 @@ In English, E is the most common letter, then T, then A. Count the letters in th
 ## Use it today?
 
 No. It shows that a huge number of keys is not enough. The output must not show patterns either.
-
-## Question
-
-In `FAJJM`, which two letters give the attacker a clue?
-
-<details><summary>Answer</summary>
-
-`JJ`. A double letter stays a double letter, and in English that is often LL, EE, SS or OO.
-
-</details>

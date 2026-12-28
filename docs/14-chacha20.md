@@ -20,13 +20,3 @@ The cipher is strong, but reusing a nonce with the same key is a disaster. Both 
 ## Use it today?
 
 Yes, together with Poly1305, which checks for changes. It is very fast on phones, and is used in HTTPS, SSH and WireGuard.
-
-## Question
-
-Which rule of the one-time pad does nonce reuse break?
-
-<details><summary>Answer</summary>
-
-Never use the same key stream twice.
-
-</details>

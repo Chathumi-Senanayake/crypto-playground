@@ -26,13 +26,3 @@ It also doesn't say **who** you are talking to. An attacker in the middle could 
 ## Use it today?
 
 Yes, mostly the elliptic curve version, called X25519.
-
-## Question
-
-Which numbers can the listener see?
-
-<details><summary>Answer</summary>
-
-p, g, A and B. Not a, b or the shared secret.
-
-</details>

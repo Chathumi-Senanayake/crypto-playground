@@ -24,13 +24,3 @@ People thought this cipher could not be broken for about 300 years.
 ## Use it today?
 
 No. The lesson is that **repeating a key is dangerous**.
-
-## Question
-
-What happens if the key is one letter long?
-
-<details><summary>Answer</summary>
-
-It becomes a plain Caesar cipher.
-
-</details>

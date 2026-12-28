@@ -24,13 +24,3 @@ If the key is one byte, there are only 256 keys. A computer tries them all at on
 ## Use it today?
 
 Not with a short key. But AES and ChaCha20 both use XOR inside. The hard part is making a key stream nobody can guess.
-
-## Question
-
-What do you get when you XOR something with itself?
-
-<details><summary>Answer</summary>
-
-All zeros. Every bit matches.
-
-</details>

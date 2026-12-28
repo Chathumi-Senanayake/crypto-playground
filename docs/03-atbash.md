@@ -21,13 +21,3 @@ There is no key. Anyone who knows the method can read the message at once.
 ## Use it today?
 
 No. But it teaches an important rule: **a good cipher must stay safe even when everyone knows how it works.** Only the key should be secret. This is called Kerckhoffs's principle.
-
-## Question
-
-What is the key in Atbash?
-
-<details><summary>Answer</summary>
-
-There isn't one. The method itself is the only secret, and that is why it is weak.
-
-</details>

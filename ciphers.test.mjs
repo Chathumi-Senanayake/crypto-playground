@@ -10,7 +10,6 @@ const demos = readFileSync(new URL('src/demos.js', import.meta.url), 'utf8');
 
 test('examples in the documents', () => {
   eq(C.toBase64(C.toBytes('Hi!')), 'SGkh');
-  eq(C.toBase64(C.toBytes('cat')), 'Y2F0');
   eq(C.caesar('HELLO', 3), 'KHOOR');
   eq(C.atbash('HELLO'), 'SVOOL');
   eq(C.keyedAlphabet('ZEBRA'), 'ZEBRACDFGHIJKLMNOPQSTUVWXY');

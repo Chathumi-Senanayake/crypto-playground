@@ -24,13 +24,3 @@ Usually around the edges: old versions, stolen keys, or people clicking past war
 ## Use it today?
 
 Yes, always. Use TLS 1.3, or 1.2 if you must.
-
-## Question
-
-Does the padlock mean the website is honest?
-
-<details><summary>Answer</summary>
-
-No. It means your connection is private and the name is right. A fake shop can have a padlock too.
-
-</details>

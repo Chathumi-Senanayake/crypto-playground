@@ -14,7 +14,6 @@ const inline = s => s.split(/(`[^`]+`)/).map(part => part.startsWith('`')
 function toHtml(markdown) {
   return markdown.trim().split(/\n\s*\n/).map(block => {
     const lines = block.split('\n');
-    if (/^<\/?(details|summary)/.test(block)) return block;
     const heading = block.match(/^(#+) (.*)$/);
     if (heading) return `<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`;
     if (/^\d+\. /.test(block)) return `<ol>${lines.map(l => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`;

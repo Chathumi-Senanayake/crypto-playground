@@ -24,13 +24,3 @@ Nobody knows a practical way to break AES itself. A 128-bit key has about 340 bi
 ## Use it today?
 
 Yes, in **GCM** mode, which also notices if someone changes the data. Never use the same key and nonce (the one-time number) for two messages.
-
-## Question
-
-If AES is so strong, how do locked files still get opened?
-
-<details><summary>Answer</summary>
-
-People guess the password. The key is only as strong as the password it was made from.
-
-</details>

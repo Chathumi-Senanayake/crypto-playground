@@ -23,13 +23,3 @@ If you can split `n` back into `p` and `q`, you can find `d`. That is easy for 3
 ## Use it today?
 
 Yes, with 2048 bits or more and with safe padding (OAEP or PSS). The demo is "textbook RSA", which is only for learning.
-
-## Question
-
-Why don't we use RSA to lock a whole film?
-
-<details><summary>Answer</summary>
-
-It is slow and can only lock small pieces. We lock the film with AES, then lock the small AES key with RSA.
-
-</details>

@@ -23,13 +23,3 @@ AES-256 and SHA-256 are still thought to be strong enough. The two-key methods a
 ## Use it today?
 
 Yes, it has begun. In 2024 NIST published **ML-KEM** for sharing keys, and **ML-DSA** and **SLH-DSA** for signatures. Browsers already use ML-KEM together with X25519.
-
-## Question
-
-Why use the old and new methods together?
-
-<details><summary>Answer</summary>
-
-The new ones have been tested for less time. If one of the two breaks, the other still protects you.
-
-</details>

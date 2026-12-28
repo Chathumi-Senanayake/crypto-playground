@@ -23,13 +23,3 @@ Older hashes, MD5 and SHA-1, are broken in another way: people can make two diff
 ## Use it today?
 
 Yes, SHA-256 is trusted. It checks downloads, names Git objects in newer repositories, and is part of digital signatures. For passwords, plain SHA-256 is **not** enough. See the next page.
-
-## Question
-
-Is hashing a kind of encryption?
-
-<details><summary>Answer</summary>
-
-No. Encryption can be undone with the key. A hash can't be undone by anyone.
-
-</details>

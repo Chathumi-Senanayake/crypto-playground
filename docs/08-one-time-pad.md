@@ -27,13 +27,3 @@ For `EQNVZ` there is a key that gives `HELLO`. There is another key that gives `
 ## Use it today?
 
 Rarely. You must first share a secret key as long as everything you will ever say. If you can do that safely, you could often just share the message.
-
-## Question
-
-Why isn't Vigenère unbreakable too?
-
-<details><summary>Answer</summary>
-
-Its key is short, repeats, and is usually a real word. Each of those gives the attacker a pattern.
-
-</details>
